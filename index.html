@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<title>Koreksi LJK - SMP IT Hayatan Thayyibah</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3ef;--card:#fff;--ink:#14261d;--line:#9bb0a3;--main:#0f6b45;--pen:#c22f2f}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1813;--card:#17241d;--ink:#e6efe9;--line:#456052;--main:#4cc38a;--pen:#ff7b72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 90px}
+header,main{max-width:560px;margin:auto;padding:12px 16px}
+header{border-bottom:3px double var(--main)}
+h1{font-size:20px;margin:0}h2{font-size:17px}
+label{display:block;margin-top:10px;font-size:14px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit}
+.q{background:var(--card);border:1px solid var(--line);padding:10px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.row>span{width:24px}
+.box{display:flex;flex:1}
+.box button{flex:1;min-height:40px;border:1px solid var(--ink);margin-left:-1px;background:none;color:var(--ink);font:inherit}
+.box button[aria-pressed=true]{color:var(--pen);font-weight:700;background:linear-gradient(to top right,transparent 47%,var(--pen) 48% 52%,transparent 53%),linear-gradient(to bottom right,transparent 47%,var(--pen) 48% 52%,transparent 53%)}
+#total{color:var(--pen);font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;padding:12px;border:0;border-radius:4px;background:var(--main);color:var(--bg);font:600 16px system-ui}
+video,#foto img{width:100%;display:block;background:#000}
+#foto{position:sticky;top:env(safe-area-inset-top,0px);max-height:42vh;overflow:auto;z-index:2;border:1px solid var(--line)}
+#foto.zoom img{width:230%}
+.btn{width:100%;padding:12px;margin-top:8px;border:1px solid var(--main);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;display:block;text-align:center}
+#nilai{font-size:32px;color:var(--pen);font-weight:700}
+[hidden]{display:none!important}
+
+:root{--bg:#f0f4ff;--card:#fff;--ink:#17204a;--line:#c5cdf0;--main:#3943c6;--on:#fff;--pen:#d3204f;--c0:#1769e0;--c1:#8a3ffc;--c2:#d85a00;--c3:#d6247a;--c4:#00856f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1230;--card:#1b1f45;--ink:#eef0ff;--line:#3d4480;--main:#9aa5ff;--on:#10143a;--pen:#ff7d9e;--c0:#72aaff;--c1:#bd95ff;--c2:#ffa45c;--c3:#ff80bd;--c4:#4fd6bd}}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+header{max-width:none;background:#3943c6;color:#fff;border:0;border-bottom:8px solid transparent;border-image:linear-gradient(90deg,#1769e0 20%,#8a3ffc 0 40%,#f07018 0 60%,#e83e8c 0 80%,#00a88c 0) 1;padding:18px max(16px,calc(50% - 264px))}
+h1{font-size:28px;font-weight:800}h2{color:var(--main);font-weight:800}
+#langkah{display:flex;gap:6px;list-style:none;padding:0;margin:14px 0 0;font-size:12px;font-weight:600}
+#langkah li{flex:1;padding:7px 4px;text-align:center;border-radius:20px;background:#ffffff2b}
+[data-hal="1"] li:nth-child(1),[data-hal="2"] li:nth-child(2),[data-hal="3"] li:nth-child(3){background:#ffd43b;color:#17204a}
+input,select{border:2px solid var(--line);border-radius:10px}
+:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+#p1,#gs{background:var(--card);padding:2px 14px 16px;border-radius:16px;margin-bottom:14px}
+.q{--c:var(--c0);border:0;border-left:8px solid var(--c);border-radius:12px;padding:12px}
+.q>b{color:var(--c)}.t1{--c:var(--c1)}.t2{--c:var(--c2)}.t3{--c:var(--c3)}.t4{--c:var(--c4)}
+.box{gap:6px}.box button{border:2px solid var(--c,var(--main));border-radius:10px;margin:0;font-weight:600}
+.box button[aria-pressed=true]{color:var(--card);background:var(--c,var(--main));font-weight:800}
+.btn{border:2px solid var(--main);border-radius:12px;color:var(--main);font-weight:600}
+#jepret{background:#ffd43b;border-color:#ffd43b;color:#17204a;font-weight:800;font-size:18px}
+video,#foto{border-radius:14px}
+#nilai{display:inline-block;background:var(--pen);color:var(--card);border-radius:16px;padding:4px 20px;font-weight:800}
+#total,#jml{background:var(--card);color:var(--ink);padding:12px;border-radius:12px;border:2px solid var(--line)}
+nav button{border-radius:12px;color:var(--on);font-family:inherit;font-weight:800}
+h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(--c)}
+</style>
+</head>
+<body data-hal="1">
+<header><h1>Koreksi LJK</h1><div>SMP IT Hayatan Thayyibah</div><div id="akunatas"></div><ol id="langkah"><li>Identitas</li><li>Bobot dan kunci</li><li>Scan LJK</li></ol></header>
+<section id="login" style="max-width:560px;margin:auto;padding:16px">
+<p>Masuk dengan Google. Nilai dan foto disimpan di Drive akun Anda sendiri.</p>
+<button class="btn" id="masuk">Masuk dengan Google</button><p id="pesanlogin" role="status"></p>
+</section>
+<main>
+<form id="p1">
+<h2>Identitas ujian</h2>
+<label>Nama sekolah<input name="sekolah" value="SMP IT Hayatan Thayyibah" readonly></label>
+<label>Nama ujian<input name="ujian" value="PSAS Ganjil" required></label>
+<label>Tahun pelajaran<input name="tahun" value="2026/2027" required></label>
+<label>Mata pelajaran<input name="mapel" required></label>
+<label>Kelas<input name="kelas" placeholder="9A" required></label>
+<label>Guru mapel<input name="guru"></label>
+<label>Tanggal ujian<input name="tanggal" type="date" required></label>
+<label>Jumlah soal<select name="jumlah"></select></label>
+</form>
+<section id="gs"><h2>Akun Google</h2>
+<p id="siapa"></p>
+<button type="button" class="btn" id="keluar">Keluar / ganti akun</button>
+</section>
+<section id="p2" hidden>
+<h2>Bobot nilai per soal</h2>
+<div id="bobot"></div>
+<p id="total" aria-live="polite"></p>
+<h2>Kunci jawaban</h2>
+<div id="kunci"></div>
+</section>
+<section id="p3" hidden>
+<p id="jml"></p>
+<p id="status" role="status"></p>
+<button class="btn" id="masuk2">Sambungkan akun Google</button>
+<button class="btn" id="kirim">Kirim ke Google Sheet</button>
+<div id="kamera">
+<video id="vid" autoplay playsinline muted></video>
+<p id="pesan" role="status"></p>
+<button class="btn" id="jepret">Ambil foto</button>
+<label class="btn">Pakai kamera bawaan / pilih foto<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
+</div>
+<div id="review" hidden>
+<div id="foto" title="Ketuk untuk memperbesar"><img id="img" alt="Foto LJK"></div>
+<label>Nama siswa<input id="nama"></label>
+<label>Nomor peserta<input id="nomor" inputmode="numeric"></label>
+<p>Ketuk jawaban siswa. “Sama” menyalin kunci jika jawabannya benar semua.</p>
+<div id="jawab"></div>
+<p>Nilai <span id="nilai">0</span></p>
+<button class="btn" id="ulang">Foto ulang</button>
+</div>
+</section>
+</main>
+<nav><button id="back" hidden>Kembali</button><button id="next">Lanjut</button></nav>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+const TIPE=['PG','PG kompleks','Menjodohkan','Benar salah','Uraian'], KEY0='ljk-c';
+// Isi dengan OAuth Client ID Anda
+const CLIENT_ID='GANTI-CLIENT-ID.apps.googleusercontent.com';
+let AKUN=null;try{AKUN=JSON.parse(localStorage.getItem('ljk-akun'))}catch(e){}
+const KEY=KEY0+':'+(AKUN?.id||'-');
+let S={id:{},bobot:[1,3,3,3],kunci:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const $=s=>document.querySelector(s), f=$('#p1');
+const simpan=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+for(let n=5;n<=40;n+=5)f.jumlah.add(new Option(n+' soal',n));
+f.jumlah.value=40;
+for(const [k,v] of Object.entries(S.id))if(f[k]&&k!='sekolah')f[k].value=v;
+S.id.sekolah='SMP IT Hayatan Thayyibah';
+f.oninput=()=>{S.id=Object.fromEntries(new FormData(f));simpan()};
+
+function hitung(){
+  const per=S.id.jumlah/5, lain=S.bobot.reduce((a,b)=>a+b*per,0), sisa=100-lain;
+  S.uraian={total:sisa,perSoal:sisa/per};
+  $('#total').textContent=sisa<0?`Bobot objektif ${lain}, melebihi 100. Kurangi bobot.`
+    :`Objektif ${+lain.toFixed(2)} + uraian ${+sisa.toFixed(2)} = 100 (${per} soal uraian, maks. ${+(sisa/per).toFixed(2)} per soal)`;
+}
+function pilihan(id,opsi,ganda,src=S.kunci){
+  return `<div class="box" data-id="${id}" data-multi="${ganda?1:''}">`+[...opsi].map(o=>
+    `<button type="button" data-v="${o}" aria-pressed="${(src[id]||'').includes(o)}">${o}</button>`).join('')+'</div>';
+}
+const urut=()=>Array.from({length:+S.id.jumlah},(_,i)=>i+1).sort((a,b)=>(a-1)%5-(b-1)%5||a-b);
+const judul=n=>n<=5?`<h3 class="t${n-1}">${TIPE[n-1]}</h3>`:'';
+function gambar(){
+  const per=S.id.jumlah/5;
+  $('#bobot').innerHTML=S.bobot.map((b,i)=>`<label>${TIPE[i]} (${per} soal)<input type="number" min="0" step="0.5" inputmode="decimal" data-i="${i}" value="${b}"></label>`).join('');
+  let h='';
+  for(const n of urut()){
+    const t=(n-1)%5;
+    h+=judul(n);
+    h+=`<div class="q t${t}"><b>${n}. ${TIPE[t]}</b>`;
+    if(t<2)h+=`<div class="row">${pilihan(n,'ABCD',t==1)}</div>`;
+    else if(t<4)for(let j=1;j<=3;j++)h+=`<div class="row"><span>${j}</span>${pilihan(n+'.'+j,t==2?'ABCD':'BS')}</div>`;
+    else h+='<div>Dinilai manual saat memeriksa</div>';
+    h+='</div>';
+  }
+  $('#kunci').innerHTML=h;hitung();
+}
+$('#bobot').oninput=e=>{S.bobot[e.target.dataset.i]=Math.max(0,+e.target.value);hitung();simpan()};
+function pilih(b,src){
+  const box=b.parentNode,id=box.dataset.id,v=b.dataset.v,old=src[id]||'';
+  src[id]=box.dataset.multi?(old.includes(v)?old.replace(v,''):[...old+v].sort().join('')):(old===v?'':v);
+  tandai(box,src);
+}
+const tandai=(box,src)=>{for(const x of box.children)x.setAttribute('aria-pressed',(src[box.dataset.id]||'').includes(x.dataset.v))};
+$('#kunci').onclick=e=>{const b=e.target.closest('button');if(b){pilih(b,S.kunci);simpan()}};
+const ids=n=>(n-1)%5<2?[String(n)]:[1,2,3].map(j=>n+'.'+j);
+const kosong=()=>Array.from({length:+S.id.jumlah},(_,i)=>i+1).filter(n=>(n-1)%5<4&&!ids(n).every(i=>S.kunci[i]));
+let J={},U={},foto='',aliran,hal=1;
+
+const db=new Promise((ok,no)=>{const q=indexedDB.open('ljk-c-'+(AKUN?.id||'-'),1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('hasil',{keyPath:'key'});
+  q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function toko(mode,fn){const d=await db;return new Promise((ok,no)=>{
+  const t=d.transaction('hasil',mode),q=fn(t.objectStore('hasil'));
+  t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
+const ujianKey=()=>[S.id.tahun,S.id.ujian,S.id.mapel,S.id.kelas].join('|').toLowerCase();
+async function jumlah(){try{const a=(await toko('readonly',o=>o.getAll())),k=a.filter(x=>x.key.startsWith(ujianKey()+'|'));
+  $('#jml').textContent=`Kelas ${S.id.kelas}: ${k.length} lembar tersimpan. Belum terkirim (semua ujian): ${a.filter(x=>!x.sinkron).length}`}
+  catch(e){$('#jml').textContent='Penyimpanan HP tidak bisa dibuka di browser ini.'}}
+const KOLOM=['key','waktu','sekolah','tahun','ujian','mapel','kelas','nomor','nama','nilai','foto','jawaban','uraian','skor'];
+const DRIVE='https://www.googleapis.com/drive/v3/files',SHEET='https://sheets.googleapis.com/v4/spreadsheets/';
+let tiket=null,berkas={},sibuk=false;
+try{tiket=JSON.parse(sessionStorage.getItem('ljk-tiket'))}catch(e){}
+const aktif=()=>tiket&&tiket.id===AKUN?.id&&tiket.habis>Date.now()+60000;
+const info=t=>$('#status').textContent=t;
+async function api(url,opsi={}){
+  const q=await fetch(url,{...opsi,headers:{Authorization:'Bearer '+tiket.token,...opsi.headers},signal:AbortSignal.timeout(60000)});
+  if(q.status==401){tiket=null;throw new Error('sesi habis, sambungkan akun lagi')}
+  const j=await q.json();if(!q.ok)throw new Error(j.error?.message||q.status);return j;
+}
+const kirimJson=(url,data,method='POST')=>api(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+async function cari(jenis,name,mimeType){
+  const q=`appProperties has { key='ljk' and value='${jenis}' } and trashed=false`;
+  const a=await api(DRIVE+'?orderBy=createdTime&fields=files(id)&q='+encodeURIComponent(q));
+  if(a.files[0])return {id:a.files[0].id,baru:false};
+  const b=await kirimJson(DRIVE,{name,mimeType,appProperties:{ljk:jenis}});return {id:b.id,baru:true};
+}
+async function siapkan(){
+  const sh=await cari('sheet','Koreksi LJK','application/vnd.google-apps.spreadsheet');
+  const cek=await api(SHEET+sh.id+'/values/A1');
+  if(!cek.values)await kirimJson(SHEET+sh.id+'/values/A1?valueInputOption=RAW',{values:[KOLOM]},'PUT');
+  const fd=await cari('foto','Foto Koreksi LJK','application/vnd.google-apps.folder');
+  berkas={sheet:sh.id,folder:fd.id};
+}
+async function unggah(r){
+  const meta={name:[r.ujian.kelas,r.ujian.mapel,r.nama,r.waktu].join('_')+'.jpg',parents:[berkas.folder]};
+  const isi=new Blob(['--batas\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify(meta),
+    '\r\n--batas\r\nContent-Type: image/jpeg\r\n\r\n',await (await fetch(r.foto)).blob(),'\r\n--batas--']);
+  const f=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink',
+    {method:'POST',headers:{'Content-Type':'multipart/related; boundary=batas'},body:isi});
+  const dasar=SHEET+berkas.sheet+'/values/',k=await api(dasar+'A:A');
+  const i=(k.values||[]).findIndex(x=>x[0]===r.key),u=r.ujian;
+  const baris=[r.key,new Date(r.waktu).toLocaleString('id-ID'),u.sekolah||'',u.tahun,u.ujian,u.mapel,u.kelas,r.nomor,r.nama,+r.nilai,f.webViewLink,
+    JSON.stringify(r.jawaban),JSON.stringify(r.uraian),JSON.stringify(r.skor)];
+  if(i<0)return kirimJson(dasar+'A1:append?valueInputOption=RAW',{values:[baris]});
+  const lama=(await api(dasar+'K'+(i+1))).values?.[0]?.[0]?.match(/[-\w]{25,}/);
+  await kirimJson(dasar+'A'+(i+1)+'?valueInputOption=RAW',{values:[baris]},'PUT');
+  if(lama)await kirimJson(DRIVE+'/'+lama[0],{trashed:true},'PATCH').catch(()=>{});
+}
+async function sinkron(){
+  $('#masuk2').hidden=!!aktif();
+  if(sibuk)return;
+  if(!aktif())return info('Data aman di HP. Sambungkan akun Google untuk mengirim.');
+  sibuk=true;
+  try{
+    if(!berkas.sheet)await siapkan();
+    const dicoba=new Set();
+    for(;;){
+      const r=(await toko('readonly',o=>o.getAll())).find(x=>!x.sinkron&&!dicoba.has(x.key+x.waktu));
+      if(!r)break;
+      dicoba.add(r.key+r.waktu);info('Mengirim '+r.nama+'...');await unggah(r);
+      const kini=await toko('readonly',o=>o.get(r.key));
+      if(kini.waktu===r.waktu)await toko('readwrite',o=>o.put({...kini,sinkron:true}));
+      await jumlah();
+    }
+    info('Semua data sudah terkirim ke Sheet "Koreksi LJK".');
+  }catch(e){berkas={};info('Belum terkirim: '+e.message)}
+  finally{sibuk=false;$('#masuk2').hidden=!!aktif()}
+}
+function masuk(){
+  const lapor=t=>{$('#pesanlogin').textContent=t;info(t)};
+  if(CLIENT_ID.startsWith('GANTI'))return lapor('Client ID belum diisi oleh pengelola aplikasi.');
+  if(!window.google?.accounts)return lapor('Layanan Google belum termuat. Periksa internet lalu muat ulang.');
+  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',prompt:'select_account',
+    error_callback:()=>lapor('Login dibatalkan atau jendela diblokir.'),
+    callback:async t=>{
+      if(t.error||!google.accounts.oauth2.hasGrantedAllScopes(t,'https://www.googleapis.com/auth/drive.file'))return lapor('Izin Drive belum diberikan.');
+      try{
+        tiket={token:t.access_token,habis:Date.now()+t.expires_in*1000};
+        const {user}=await api('https://www.googleapis.com/drive/v3/about?fields=user');
+        if(AKUN&&AKUN.id!==user.permissionId&&!confirm('Ini akun berbeda. Pindah ke '+user.emailAddress+'? Lembar yang belum disimpan akan hilang.')){tiket=null;return}
+        tiket.id=user.permissionId;sessionStorage.setItem('ljk-tiket',JSON.stringify(tiket));
+        const sama=AKUN?.id===user.permissionId;
+        localStorage.setItem('ljk-akun',JSON.stringify({id:user.permissionId,email:user.emailAddress}));
+        if(sama)sinkron();else location.reload();
+      }catch(e){lapor('Gagal masuk: '+e.message)}
+    }}).requestAccessToken();
+}
+$('#masuk').onclick=$('#masuk2').onclick=masuk;
+$('#keluar').onclick=()=>{if(!confirm('Keluar dari akun ini?'))return;localStorage.removeItem('ljk-akun');sessionStorage.removeItem('ljk-tiket');location.reload()};
+$('#kirim').onclick=sinkron;
+addEventListener('online',sinkron);
+$('#login').hidden=!!AKUN;$('main').hidden=$('nav').hidden=$('#langkah').hidden=!AKUN;
+if(AKUN)$('#akunatas').textContent=$('#siapa').textContent=AKUN.email;
+if(AKUN)sinkron();
+function matikan(){aliran?.getTracks().forEach(t=>t.stop());aliran=null}
+async function nyalakan(){
+  matikan();$('#kamera').hidden=false;$('#review').hidden=true;$('#next').hidden=true;$('#pesan').textContent='';scrollTo(0,0);
+  try{const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}}});
+    if(hal!=3||$('#kamera').hidden){m.getTracks().forEach(t=>t.stop());return}
+    matikan();aliran=m;$('#vid').srcObject=m}
+  catch(e){$('#pesan').textContent='Kamera langsung tidak tersedia. Izinkan akses kamera, atau pakai tombol kamera bawaan.'}
+}
+function ambil(src,w,h){
+  const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.72);
+  matikan();J={};U={};$('#img').src=foto;$('#nama').value=$('#nomor').value='';
+  $('#kamera').hidden=true;$('#review').hidden=false;$('#next').hidden=false;lembar();scrollTo(0,0);
+}
+$('#jepret').onclick=()=>{const v=$('#vid');if(aliran&&v.videoWidth)ambil(v,v.videoWidth,v.videoHeight)};
+$('#file').onchange=e=>{const x=e.target.files[0];if(!x)return;const i=new Image();
+  i.onload=()=>{ambil(i,i.width,i.height);URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(x);e.target.value=''};
+$('#ulang').onclick=()=>{if(confirm('Hapus isian lembar ini dan foto ulang?'))nyalakan()};
+$('#foto').onclick=()=>$('#foto').classList.toggle('zoom');
+
+const bulat=x=>Math.round(x*100)/100;
+function skor(n){
+  const t=(n-1)%5;
+  if(t==4)return Math.min(U[n]||0,S.uraian.perSoal);
+  const w=S.bobot[t],k=ids(n);
+  if(t==0)return J[n]===S.kunci[n]?w:0;
+  if(t==1){const a=[...(J[n]||'')],benar=a.filter(x=>S.kunci[n].includes(x)).length;
+    if(a.length==4&&S.kunci[n].length<4)return Math.min(1,w);
+    return w*benar/S.kunci[n].length}
+  return w*k.filter(i=>J[i]===S.kunci[i]).length/3;
+}
+function total(){let t=0;for(let n=1;n<=S.id.jumlah;n++){const x=skor(n);t+=x;$('#s'+n).textContent=bulat(x)}
+  return $('#nilai').textContent=Math.min(100,bulat(t))}
+function lembar(){
+  let h='';const maks=bulat(S.uraian.perSoal);
+  for(const n of urut()){const t=(n-1)%5;
+    h+=judul(n);h+=`<div class="q t${t}"><b>${n}. ${TIPE[t]}</b> (<span id="s${n}">0</span>)`;
+    if(t==4)h+=`<input type="number" min="0" max="${maks}" step="any" inputmode="decimal" data-u="${n}" aria-label="Nilai nomor ${n}" placeholder="Nilai 0 sampai ${maks}">`;
+    else{ids(n).forEach((i,j)=>h+=`<div class="row">${t>1?`<span>${j+1}</span>`:''}${pilihan(i,t==3?'BS':'ABCD',t==1,J)}</div>`);
+      h+=`<button type="button" class="btn" data-sama="${n}">Sama dengan kunci</button>`}
+    h+='</div>'}
+  $('#jawab').innerHTML=h;total();
+}
+$('#jawab').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sama){for(const i of ids(+b.dataset.sama))J[i]=S.kunci[i];
+    b.parentNode.querySelectorAll('.box').forEach(x=>tandai(x,J))}else pilih(b,J);total()};
+$('#jawab').oninput=e=>{const el=e.target,n=el.dataset.u;if(!n)return;
+  if(+el.value>+el.max)el.value=el.max;U[n]=Math.max(0,+el.value);total()};
+
+async function simpanLembar(){
+  const nama=$('#nama').value.trim(),nomor=$('#nomor').value.trim();
+  if(!nama)return alert('Isi nama siswa.');
+  const belum=[...document.querySelectorAll('[data-u]')].filter(x=>x.value==='').map(x=>x.dataset.u);
+  if(belum.length&&!confirm('Uraian nomor '+belum.join(', ')+' belum dinilai (dihitung 0). Simpan?'))return;
+  const key=ujianKey()+'|'+(nomor||nama).toLowerCase(),skorSoal={};
+  for(let n=1;n<=S.id.jumlah;n++)skorSoal[n]=skor(n);
+  $('#next').disabled=true;
+  try{
+    if(await toko('readonly',o=>o.count(key))&&!confirm('Siswa ini sudah tersimpan. Timpa?'))return;
+    await toko('readwrite',o=>o.put({key,ujian:{...S.id},nama,nomor,jawaban:J,uraian:U,skor:skorSoal,nilai:total(),foto,waktu:Date.now(),sinkron:false}));
+    await jumlah();nyalakan();sinkron();
+  }catch(e){alert('Gagal menyimpan. Periksa ruang penyimpanan HP lalu coba lagi.')}
+  finally{$('#next').disabled=false}
+}
+function halaman(n){hal=n;f.hidden=n!=1;$('#gs').hidden=n!=1;document.body.dataset.hal=n;$('#p2').hidden=n!=2;$('#p3').hidden=n!=3;
+  $('#back').hidden=n==1;$('#next').hidden=false;
+  $('#next').textContent=['Lanjut','Simpan dan mulai scan','Oke, simpan nilai'][n-1];scrollTo(0,0);
+  if(n==3){jumlah();nyalakan()}else matikan()}
+$('#back').onclick=()=>{if(hal==3&&!$('#review').hidden&&!confirm('Lembar ini belum disimpan. Keluar?'))return;halaman(hal-1)};
+$('#next').onclick=()=>{
+  if(hal==1){if(!f.reportValidity())return;f.oninput();gambar();return halaman(2)}
+  if(hal==3)return simpanLembar();
+  if(S.uraian.total<0)return alert('Total bobot melebihi 100.');
+  if(kosong().length)return alert('Lengkapi kunci nomor '+kosong().join(', '));
+  simpan();halaman(3);
+};
+</script>
+</body>
+</html>
