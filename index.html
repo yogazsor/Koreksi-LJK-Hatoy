@@ -57,7 +57,7 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 #tab button{flex:1;padding:10px 4px;border:2px solid var(--main);border-radius:12px;background:var(--card);color:var(--main);font-family:inherit;font-weight:800;font-size:14px}
 #tab button[aria-pressed=true]{background:var(--main);color:var(--on)}
 #lap{max-width:560px;margin:auto;padding:12px 16px 40px}
-#lap .btn:disabled,#antre .btn:disabled{opacity:.5}
+#lap .btn:disabled,#lap button:disabled,#antre .btn:disabled{opacity:.5}
 .tbl{overflow-x:auto}
 #lap table{width:100%;border-collapse:collapse;font-size:13px}
 #lap th,#lap td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
@@ -78,7 +78,8 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <label>Nama ujian<input name="ujian" value="PSAS Ganjil" required></label>
 <label>Tahun pelajaran<input name="tahun" value="2026/2027" required></label>
 <label>Mata pelajaran<input name="mapel" required></label>
-<label>Kelas<input name="kelas" placeholder="9A" required></label>
+<label>Kelas<select name="kelasPil"><option value="7*">Kelas 7 (semua kelas 7)</option><option value="8*">Kelas 8 (semua kelas 8)</option><option value="9*" selected>Kelas 9 (semua kelas 9)</option><option value="isi">Isi sendiri</option></select></label>
+<label id="kelasIsiL" hidden>Nama kelas<input name="kelasIsi" placeholder="9A"></label>
 <label>Guru mapel<input name="guru"></label>
 <label>Tanggal ujian<input name="tanggal" type="date" required></label>
 <label>Jumlah soal<select name="jumlah"></select></label>
@@ -104,10 +105,8 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <button class="btn" id="masuk2">Sambungkan akun Google</button>
 <button class="btn" id="kirim">Kirim semua ke Google Sheet</button>
 <div id="kamera">
-<video id="vid" autoplay playsinline muted></video>
 <p id="pesan" role="status"></p>
-<button class="btn" id="jepret">Ambil foto</button>
-<label class="btn">Pakai kamera bawaan / pilih foto<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
+<label class="btn" id="jepret">Ambil foto<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
 <label class="btn">Upload banyak foto LJK (galeri / file)<input id="banyak" type="file" accept="image/*" multiple hidden></label>
 <div id="antre"></div>
 </div>
@@ -118,6 +117,8 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <button type="button" class="btn" id="bacaulang">Baca ulang dengan AI</button>
 <label>Nama siswa<input id="nama"></label>
 <label>Nomor peserta<input id="nomor" inputmode="numeric"></label>
+<label>Kelas siswa<input id="kelasS" placeholder="9A"></label>
+<p>Mata pelajaran, ujian, dan tahun mengikuti identitas ujian di awal.</p>
 <p>Jawaban terbaca otomatis dari foto. Cocokkan dengan foto, ketuk huruf untuk memperbaiki bila ada yang salah.</p>
 <div id="jawab"></div>
 <p>Nilai <span id="nilai">0</span></p>
@@ -132,6 +133,11 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <h2>Rekap LJK tersimpan</h2>
 <p id="ringkas" role="status"></p>
 <div id="daftar"></div>
+<h2>Kirim ke Google Sheet</h2>
+<p id="status2" role="status"></p>
+<button type="button" class="btn" id="masuk3">Sambungkan akun Google</button>
+<button type="button" class="btn" id="kirimKelas">Kirim kelas ini</button>
+<button type="button" class="btn" id="kirimSemua">Kirim semua kelas sekaligus</button>
 </div>
 <div id="vnilai" hidden>
 <h2>Unduh nilai siswa</h2>
@@ -162,8 +168,19 @@ const simpan=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 for(let n=5;n<=40;n+=5)f.jumlah.add(new Option(n+' soal',n));
 f.jumlah.value=40;
 for(const [k,v] of Object.entries(S.id))if(f[k]&&k!='sekolah')f[k].value=v;
-S.id.sekolah='SMP IT Hayatan Thayyibah';
-f.oninput=()=>{S.id=Object.fromEntries(new FormData(f));simpan()};
+// kelas ditulis romawi diubah ke angka latin: IX A -> 9A, VIII-B -> 8B
+const ROMAWI={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10,XI:11,XII:12};
+const normKelas=t=>{const s=String(t||'').toUpperCase().replace(/KELAS/g,'').replace(/[\s.\-_/]+/g,'');
+  return s.replace(/^(XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I)(?=[A-Z]?\d*$)/,r=>ROMAWI[r])};
+function bacaForm(){S.id=Object.fromEntries(new FormData(f));const isi=S.id.kelasPil==='isi';
+  S.id.kelas=isi?normKelas(S.id.kelasIsi):S.id.kelasPil;$('#kelasIsiL').hidden=!isi;f.kelasIsi.required=isi}
+bacaForm();S.id.sekolah='SMP IT Hayatan Thayyibah';
+f.oninput=()=>{bacaForm();simpan()};
+// kelas berakhiran * berarti semua kelas pada tingkat itu, misalnya 9* = 9A, 9B, 9C ...
+const semua=()=>String(S.id.kelas).endsWith('*');
+const labelKelas=(k=S.id.kelas)=>String(k).endsWith('*')?'Kelas '+k.slice(0,-1)+' (semua)':'Kelas '+k;
+const cocokKelas=k=>semua()?rapi(k).startsWith(rapi(S.id.kelas)):rapi(k)===rapi(S.id.kelas);
+const kelasAwal=()=>semua()?'':S.id.kelas;
 
 function hitung(){
   const per=S.id.jumlah/5, lain=S.bobot.reduce((a,b)=>a+b*per,0), sisa=100-lain;
@@ -173,7 +190,7 @@ function hitung(){
 }
 function pilihan(id,opsi,ganda,src=S.kunci){
   return `<div class="box" data-id="${id}" data-multi="${ganda?1:''}">`+[...opsi].map(o=>
-    `<button type="button" data-v="${o}" aria-pressed="${(src[id]||'').includes(o)}">${o}</button>`).join('')+'</div>';
+    `<button type="button" data-v="${o}" aria-pressed="${(src[id]||'').includes(o)}">${o=='B'?'✓ Benar':o=='S'?'✗ Salah':o}</button>`).join('')+'</div>';
 }
 const urut=()=>Array.from({length:+S.id.jumlah},(_,i)=>i+1).sort((a,b)=>(a-1)%5-(b-1)%5||a-b);
 const judul=n=>n<=5?`<h3 class="t${n-1}">${TIPE[n-1]}</h3>`:'';
@@ -201,6 +218,8 @@ function pilih(b,src){
 const tandai=(box,src)=>{for(const x of box.children)x.setAttribute('aria-pressed',(src[box.dataset.id]||'').includes(x.dataset.v))};
 $('#kunci').onclick=e=>{const b=e.target.closest('button');if(b){pilih(b,S.kunci);simpan()}};
 const ids=n=>(n-1)%5<2?[String(n)]:[1,2,3].map(j=>n+'.'+j);
+// menjodohkan: angka 1234 sama dengan huruf ABCD
+const huruf=v=>String(v||'').toUpperCase().replace(/[1-4]/g,c=>'ABCD'[c-1]);
 const kosong=()=>Array.from({length:+S.id.jumlah},(_,i)=>i+1).filter(n=>(n-1)%5<4&&!ids(n).every(i=>S.kunci[i]));
 let J={},U={},foto='',aliran,hal=1;
 
@@ -210,17 +229,17 @@ const db=new Promise((ok,no)=>{const q=indexedDB.open('ljk-c-'+(AKUN?.id||'-'),1
 async function toko(mode,fn){const d=await db;return new Promise((ok,no)=>{
   const t=d.transaction('hasil',mode),q=fn(t.objectStore('hasil'));
   t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
-const ujianKey=()=>[S.id.tahun,S.id.ujian,S.id.mapel,S.id.kelas].join('|').toLowerCase();
+const ujianKey=()=>[S.id.tahun,S.id.ujian,S.id.mapel].join('|').toLowerCase();
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let REK=[],edit='',ANTRE=[],noAntre=0,draftId='',jalan=false;
-async function jumlah(){try{const a=(await toko('readonly',o=>o.getAll())),k=a.filter(x=>x.key.startsWith(ujianKey()+'|'));
-  $('#jml').textContent=`Kelas ${S.id.kelas}: ${k.length} lembar tersimpan. Belum terkirim (semua ujian): ${a.filter(x=>!x.sinkron).length}`;
+let REK=[],edit='',ANTRE=[],noAntre=0,draftId='',jalan=0;
+async function jumlah(){try{const a=(await toko('readonly',o=>o.getAll())),k=a.filter(x=>x.key.startsWith(ujianKey()+'|')&&cocokKelas(x.ujian?.kelas||''));
+  $('#jml').textContent=`${labelKelas()}: ${k.length} lembar tersimpan. Belum terkirim (semua ujian): ${a.filter(x=>!x.sinkron).length}`;
   REK=k.sort((x,y)=>x.nama.localeCompare(y.nama));
   $('#rekap').innerHTML=REK.map((x,i)=>`<div class="row"><button type="button" class="btn" style="margin:0;flex:1" data-i="${i}">${esc(x.nama)}${x.nomor?' ('+esc(x.nomor)+')':''} &middot; nilai ${bulat(+x.nilai)} &middot; ${x.sinkron?'terkirim':'belum terkirim'}</button>${x.sinkron?'':`<button type="button" class="btn" style="margin:0;width:auto;padding:12px 14px;color:var(--pen);border-color:var(--pen)" data-h="${i}">Hapus</button>`}</div>`).join('')||'<p>Belum ada lembar.</p>'}
   catch(e){$('#jml').textContent='Penyimpanan HP tidak bisa dibuka di browser ini.'}}
 function bukaLembar(r){
   matikan();draftId='';J=r.jawaban||{};U=r.uraian||{};foto=r.foto;edit=r.key;kelasFoto='';
-  $('#img').src=foto;$('#nama').value=r.nama;$('#nomor').value=r.nomor;$('#baca').textContent='Memeriksa lembar tersimpan. Ubah bila perlu, lalu simpan lagi.';
+  $('#img').src=foto;$('#nama').value=r.nama;$('#nomor').value=r.nomor;$('#kelasS').value=r.ujian?.kelas||'';$('#baca').textContent='Memeriksa lembar tersimpan. Ubah bila perlu, lalu simpan lagi.';
   $('#kamera').hidden=true;$('#review').hidden=false;$('#next').hidden=false;lembar();
   document.querySelectorAll('[data-u]').forEach(x=>{if(U[x.dataset.u]!==undefined)x.value=U[x.dataset.u]});
   total();sisaUraian();scrollTo(0,0);
@@ -241,7 +260,8 @@ const DRIVE='https://www.googleapis.com/drive/v3/files',SHEET='https://sheets.go
 let tiket=null,berkas={},sibuk=false;
 try{tiket=JSON.parse(sessionStorage.getItem('ljk-tiket'))}catch(e){}
 const aktif=()=>tiket&&tiket.id===AKUN?.id&&tiket.habis>Date.now()+60000;
-const info=t=>$('#status').textContent=t;
+const info=t=>{$('#status').textContent=t;$('#status2').textContent=t};
+const tombolMasuk=()=>{$('#masuk2').hidden=$('#masuk3').hidden=!!aktif()};
 async function api(url,opsi={}){
   const q=await fetch(url,{...opsi,headers:{Authorization:'Bearer '+tiket.token,...opsi.headers},signal:AbortSignal.timeout(60000)});
   if(q.status==401){tiket=null;throw new Error('sesi habis, sambungkan akun lagi')}
@@ -276,8 +296,8 @@ async function unggah(r){
   await kirimJson(dasar+'A'+(i+1)+'?valueInputOption=RAW',{values:[baris]},'PUT');
   if(lama)await kirimJson(DRIVE+'/'+lama[0],{trashed:true},'PATCH').catch(()=>{});
 }
-async function sinkron(){
-  $('#masuk2').hidden=!!aktif();
+async function sinkron(saring=()=>true){
+  tombolMasuk();
   if(sibuk)return;
   if(!aktif())return info('Data aman di HP. Sambungkan akun Google untuk mengirim.');
   sibuk=true;
@@ -285,16 +305,16 @@ async function sinkron(){
     if(!berkas.sheet)await siapkan();
     const dicoba=new Set();
     for(;;){
-      const r=(await toko('readonly',o=>o.getAll())).find(x=>!x.sinkron&&!dicoba.has(x.key+x.waktu));
+      const r=(await toko('readonly',o=>o.getAll())).find(x=>!x.sinkron&&saring(x)&&!dicoba.has(x.key+x.waktu));
       if(!r)break;
       dicoba.add(r.key+r.waktu);info('Mengirim '+r.nama+'...');await unggah(r);
       const kini=await toko('readonly',o=>o.get(r.key));
       if(kini&&kini.waktu===r.waktu)await toko('readwrite',o=>o.put({...kini,sinkron:true}));
       await jumlah();
     }
-    info('Semua data sudah terkirim ke Sheet "Koreksi LJK".');
+    info('Data yang dipilih sudah terkirim ke Sheet "Koreksi LJK".');
   }catch(e){berkas={};info('Belum terkirim: '+e.message)}
-  finally{sibuk=false;$('#masuk2').hidden=!!aktif()}
+  finally{sibuk=false;tombolMasuk();if(!$('#lap').hidden)isiFilter()}
 }
 function masuk(){
   const lapor=t=>{$('#pesanlogin').textContent=t;info(t)};
@@ -314,23 +334,21 @@ function masuk(){
         tiket.id=user.permissionId;sessionStorage.setItem('ljk-tiket',JSON.stringify(tiket));
         const sama=AKUN?.id===user.permissionId;
         localStorage.setItem('ljk-akun',JSON.stringify({id:user.permissionId,email:user.emailAddress}));
-        if(sama){$('#masuk2').hidden=true;info('Akun tersambung. Ketuk Kirim bila rekap sudah benar.')}else location.reload();
+        if(sama){tombolMasuk();info('Akun tersambung. Ketuk Kirim bila rekap sudah benar.')}else location.reload();
       }catch(e){lapor('Gagal masuk: '+e.message)}
     }}).requestAccessToken();
 }
-$('#masuk').onclick=$('#masuk2').onclick=masuk;
+$('#masuk').onclick=$('#masuk2').onclick=$('#masuk3').onclick=masuk;
 $('#keluar').onclick=()=>{if(!confirm('Keluar dari akun ini?'))return;localStorage.removeItem('ljk-akun');sessionStorage.removeItem('ljk-tiket');location.reload()};
-$('#kirim').onclick=sinkron;
+$('#kirim').onclick=()=>sinkron();
+$('#kirimKelas').onclick=()=>{const u=$('#fUjian').value,k=$('#fKelas').value;if(k)sinkron(x=>gu(x)==u&&x.ujian.kelas==k)};
+$('#kirimSemua').onclick=()=>{const u=$('#fUjian').value;sinkron(x=>gu(x)==u)};
 $('#login').hidden=!!AKUN;$('main').hidden=$('nav').hidden=$('#langkah').hidden=$('#tab').hidden=!AKUN;
 if(AKUN)$('#akunatas').textContent=$('#siapa').textContent=AKUN.email;
-$('#masuk2').hidden=!!aktif();
+tombolMasuk();
 function matikan(){aliran?.getTracks().forEach(t=>t.stop());aliran=null}
 async function nyalakan(){
   edit='';draftId='';matikan();$('#kamera').hidden=false;$('#review').hidden=true;$('#next').hidden=true;$('#pesan').textContent='';scrollTo(0,0);
-  try{const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}}});
-    if(hal!=3||$('#kamera').hidden){m.getTracks().forEach(t=>t.stop());return}
-    matikan();aliran=m;$('#vid').srcObject=m}
-  catch(e){$('#pesan').textContent='Kamera langsung tidak tersedia. Izinkan akses kamera, atau pakai tombol kamera bawaan.'}
 }
 function kecilkan(src,w,h,rot){
   // LJK selalu berdiri: foto yang melebar (landscape) otomatis diputar 90 derajat ke kiri
@@ -353,7 +371,7 @@ function putar(der){
 }
 function ambil(src,w,h){
   foto=kecilkan(src,w,h);
-  edit='';draftId='';matikan();J={};U={};$('#img').src=foto;$('#nama').value=$('#nomor').value='';
+  edit='';draftId='';matikan();J={};U={};$('#img').src=foto;$('#nama').value=$('#nomor').value='';$('#kelasS').value=kelasAwal();
   $('#kamera').hidden=true;$('#review').hidden=false;$('#next').hidden=false;lembar();scrollTo(0,0);bacaIdentitas();
 }
 const MODEL='gemini-3.8-flash';
@@ -363,38 +381,60 @@ $('#gkey').value=localStorage.getItem(KEY+':gemini')||'';
 $('#gkey').oninput=e=>{try{localStorage.setItem(KEY+':gemini',e.target.value.trim())}catch(x){}};
 // validasi jawaban hasil baca AI sesuai tipe soal
 const sah=(n,v)=>{
-  const t=(n-1)%5;v=String(v||'').toUpperCase().replace(/[^ABCDS]/g,'');
+  const t=(n-1)%5;v=t==2?huruf(v):String(v||'').toUpperCase();v=v.replace(/[^ABCDS]/g,'');
   if(t==0||t==2)return /^[ABCD]$/.test(v)?v:'';
   if(t==1)return /^[ABCD]{1,4}$/.test(v)?[...new Set(v)].sort().join(''):'';
   if(t==3)return /^[BS]$/.test(v)?v:'';
   return '';
 };
 // satu panggilan AI: baca identitas dan jawaban dari satu foto. Mengembalikan null bila dibatalkan.
+let aiCache={u:'',v:''};
+function untukAI(url){
+  if(aiCache.u===url)return Promise.resolve(aiCache.v);
+  return new Promise(ok=>{const i=new Image();
+    i.onload=()=>{try{
+      const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');
+      c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+      const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.3) brightness(1.08)';g.drawImage(i,0,0,c.width,c.height);
+      const v=c.toDataURL('image/jpeg',.72);aiCache={u:url,v};ok(v)}catch(e){ok(url)}};
+    i.onerror=()=>ok(url);i.src=url});
+}
 async function panggilAI(dataUrl,batal,lapor){
   const k=$('#gkey').value.trim(),jml=+S.id.jumlah;
-  const perintah='Ini foto lembar jawaban siswa. Tugas 1: baca tulisan tangan pada bagian identitas: nama, nomor (Nomor Peserta), mapel (Mata Pelajaran), kelas. '+
+  const perintah='Ini foto lembar jawaban siswa (halaman potret; bila sedikit miring atau terbalik, tetap baca sesuai isi lembar). Tugas 1: baca tulisan tangan pada bagian identitas, cukup tiga: nama, nomor (Nomor Peserta), kelas (misalnya 9A; bila ditulis angka romawi seperti IX A, tulis dengan angka latin 9A). Abaikan isian identitas lainnya. '+
     `Tugas 2: baca jawaban yang ditandai siswa. Jumlah soal ${jml}. Soal tersusun per baris berisi 5 nomor. Tipe soal nomor n ditentukan oleh n mod 5: `+
     'sisa 1 = pilihan ganda (empat kotak A B C D, kotak yang dipilih diberi silang X sehingga hurufnya tertutup; jawabannya adalah huruf kotak yang tertutup silang); '+
     'sisa 2 = PG kompleks (sama seperti pilihan ganda tetapi boleh beberapa kotak disilang); '+
-    'sisa 3 = menjodohkan (tabel Pernyataan 1, 2, 3 dengan satu huruf A sampai D di kolom Jawaban); '+
-    'sisa 4 = benar salah (tabel Pernyataan 1, 2, 3 dengan huruf B atau S di kolom B/S); '+
+    'sisa 3 = menjodohkan (tabel Pernyataan 1, 2, 3 dengan satu huruf A sampai D atau satu angka 1 sampai 4 di kolom Jawaban; angka sama dengan huruf: 1=A, 2=B, 3=C, 4=D, tulis jawabannya sebagai huruf); '+
+    'sisa 4 = benar salah (tabel Pernyataan 1, 2, 3; siswa memberi tanda centang/ceklis ✓ untuk Benar dan tanda silang X untuk Salah; tulis "B" untuk centang dan "S" untuk silang; bila siswa menulis huruf B atau S, pakai huruf itu); '+
     'sisa 0 = isian singkat (abaikan, jangan dibaca). '+
-    'Balas hanya objek JSON dengan kunci nama, nomor, mapel, kelas, jawaban. Isi jawaban berupa objek: untuk pilihan ganda dan PG kompleks kuncinya nomor soal, contoh "1":"B" dan "2":"AC" (huruf berurutan tanpa pemisah); '+
+    'Balas hanya objek JSON dengan kunci nama, nomor, kelas, jawaban. Isi jawaban berupa objek: untuk pilihan ganda dan PG kompleks kuncinya nomor soal, contoh "1":"B" dan "2":"AC" (huruf berurutan tanpa pemisah); '+
     'untuk menjodohkan dan benar salah kuncinya "nomor.baris", contoh "3.1":"B","3.2":"C","3.3":"A","4.1":"B","4.2":"S","4.3":"B". '+
     'Isi "" jika kosong, tidak terbaca, ragu, atau silangnya dicoret. Jangan menebak.';
-  const badan=JSON.stringify({contents:[{parts:[{text:perintah},
-      {inline_data:{mime_type:'image/jpeg',data:dataUrl.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}});
-  let j,q;
-  // Coba ulang bila server sibuk, lalu pakai model cadangan
-  for(const [m,jeda] of [[MODEL,0],[MODEL,3000],['gemini-3.5-flash-lite',2000],['gemini-3.5-flash-lite',6000]]){
+  const gambar=await untukAI(dataUrl);
+  if(batal())return null;
+  let tanpaMikir=false;
+  const buat=t=>JSON.stringify({contents:[{parts:[{text:perintah},
+      {inline_data:{mime_type:'image/jpeg',data:gambar.split(',')[1]}}]}],
+    generationConfig:{responseMimeType:'application/json',temperature:0,...(t?{}:{thinkingConfig:{thinkingLevel:'minimal'}})}});
+  // thinkingLevel mempercepat model baru; bila model menolak, kirim ulang tanpa pengaturan itu
+  const kirim=async m=>{
+    const f=t=>fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:AbortSignal.timeout(60000),body:buat(t)});
+    let r=await f(tanpaMikir),d=await r.json();
+    if(r.status==400&&!tanpaMikir&&/think/i.test(d.error?.message||'')){tanpaMikir=true;r=await f(true);d=await r.json()}
+    return [r,d];
+  };
+  let j,q,galat;
+  // Coba ulang bila server sibuk atau koneksi lambat, lalu pakai model cadangan
+  for(const [m,jeda] of [[MODEL,0],[MODEL,2000],['gemini-3.5-flash-lite',1000],['gemini-3.5-flash-lite',4000]]){
     await new Promise(ok=>setTimeout(ok,jeda));
     if(batal())return null;
-    if(jeda)lapor('Server AI sibuk, mencoba lagi...');
-    q=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',
-      headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:AbortSignal.timeout(90000),body:badan});
-    j=await q.json();
+    if(jeda)lapor('Server AI sibuk atau koneksi lambat, mencoba lagi...');
+    try{[q,j]=await kirim(m)}catch(e){galat=e;q=null;continue}
     if(![429,500,503].includes(q.status))break;
   }
+  if(!q)throw new Error(galat?.name==='TimeoutError'?'koneksi lambat (timeout)':galat?.message||'tidak ada respons');
   if(!q.ok)throw new Error([429,500,503].includes(q.status)?'server AI sibuk atau kuota habis, coba lagi beberapa saat':j.error?.message||q.status);
   const d=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));
   if(batal())return null;
@@ -403,8 +443,8 @@ async function panggilAI(dataUrl,batal,lapor){
     for(const i of ids(n)){const v=sah(n,jw[i]);if(v)J2[i]=v}}
   return {d,J:J2};
 }
-const pesanBaca=(d,isi)=>`Terbaca: mapel ${d.mapel||'-'}, kelas ${d.kelas||'-'}. ${isi} jawaban terisi otomatis.`+
-  (d.kelas&&rapi(d.kelas)!==rapi(S.id.kelas)?` PERHATIAN: pengaturan ujian untuk kelas ${S.id.kelas}.`:'')+' Cocokkan dengan foto.';
+const pesanBaca=(d,isi)=>`Terbaca: kelas ${normKelas(d.kelas)||'-'}. ${isi} jawaban terisi otomatis.`+
+  (d.kelas&&!cocokKelas(normKelas(d.kelas))?` PERHATIAN: pengaturan ujian untuk ${labelKelas()}.`:'')+' Cocokkan dengan foto.';
 async function bacaIdentitas(timpa){
   const info=t=>$('#baca').textContent=t,k=$('#gkey').value.trim(),ini=foto;kelasFoto='';
   if(!k)return info('Isi API key Gemini di halaman 1 agar identitas dan jawaban terbaca otomatis.');
@@ -415,7 +455,7 @@ async function bacaIdentitas(timpa){
     if(!r||ini!==foto)return;
     const d=r.d;
     for(const [id,v] of [['nama',d.nama],['nomor',d.nomor]])if(v&&!$('#'+id).value)$('#'+id).value=String(v).trim();
-    kelasFoto=String(d.kelas||'');
+    kelasFoto=normKelas(d.kelas);if(kelasFoto)$('#kelasS').value=kelasFoto;
     // baca ulang mengganti semua jawaban, bacaan pertama hanya mengisi yang masih kosong
     let isi=0;if(timpa)J={};
     for(const i in r.J)if(!J[i]){J[i]=r.J[i];isi++}
@@ -423,6 +463,7 @@ async function bacaIdentitas(timpa){
     info(pesanBaca(d,isi));
   }catch(e){if(ini===foto)info('Gagal membaca otomatis: '+e.message+'. Isi manual.')}
 }
+$('#kelasS').onchange=e=>e.target.value=normKelas(e.target.value);
 $('#bacaulang').onclick=()=>bacaIdentitas(true);
 
 /* ===== Upload banyak foto LJK: antrean dibaca AI satu per satu, lalu diperiksa guru ===== */
@@ -438,14 +479,14 @@ function tampilReview(){
 }
 function bukaDraft(x){
   matikan();draftId=x.id;edit='';J=x.J;U=x.U;foto=x.foto;kelasFoto=x.kelasFoto||'';
-  $('#nama').value=x.nama;$('#nomor').value=x.nomor;$('#baca').textContent=x.pesan||'';tampilReview();
+  $('#nama').value=x.nama;$('#nomor').value=x.nomor;$('#kelasS').value=x.kelasFoto||kelasAwal();$('#baca').textContent=x.pesan||'';tampilReview();
 }
 function simpanDraft(){
   const x=ANTRE.find(a=>a.id===draftId);
-  if(x){x.J=J;x.U=U;x.nama=$('#nama').value;x.nomor=$('#nomor').value;x.kelasFoto=kelasFoto;x.status='siap'}
+  if(x){x.J=J;x.U=U;x.nama=$('#nama').value;x.nomor=$('#nomor').value;x.kelasFoto=normKelas($('#kelasS').value);x.status='siap'}
 }
 async function proses(){
-  if(jalan)return;jalan=true;
+  if(jalan>=2)return;jalan++;
   try{for(;;){
     const x=ANTRE.find(a=>a.status=='menunggu');if(!x)break;
     x.status='membaca';gambarAntre();
@@ -453,13 +494,13 @@ async function proses(){
       if(!$('#gkey').value.trim()){x.status='siap';x.pesan='API key Gemini belum diisi. Isi nama dan jawaban secara manual.'}
       else{
         const r=await panggilAI(x.foto,()=>!ANTRE.includes(x),()=>{});
-        if(r){x.nama=String(r.d.nama||'').trim();x.nomor=String(r.d.nomor||'').trim();x.kelasFoto=String(r.d.kelas||'');
+        if(r){x.nama=String(r.d.nama||'').trim();x.nomor=String(r.d.nomor||'').trim();x.kelasFoto=normKelas(r.d.kelas);
           x.J=r.J;x.status='siap';x.pesan=pesanBaca(r.d,Object.keys(r.J).length)}
-        await new Promise(ok=>setTimeout(ok,1200));
+        await new Promise(ok=>setTimeout(ok,500));
       }
     }catch(e){x.status='gagal';x.pesan='Gagal membaca otomatis: '+e.message+'. Isi manual atau ketuk Baca ulang dengan AI.'}
     gambarAntre();
-  }}finally{jalan=false}
+  }}finally{jalan--}
 }
 const muatFile=f=>new Promise((ok,no)=>{const i=new Image();
   i.onload=()=>{try{ok(kecilkan(i,i.width,i.height))}catch(e){no(e)}finally{URL.revokeObjectURL(i.src)}};
@@ -480,7 +521,6 @@ $('#antre').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(x&&confirm('Buang foto ini dari antrean?')){ANTRE=ANTRE.filter(a=>a!==x);gambarAntre()}return}
   const x=ANTRE.find(a=>a.id==b.dataset.a);if(x)bukaDraft(x)};
 addEventListener('beforeunload',e=>{if(ANTRE.length){e.preventDefault();e.returnValue=''}});
-$('#jepret').onclick=()=>{const v=$('#vid');if(aliran&&v.videoWidth)ambil(v,v.videoWidth,v.videoHeight)};
 $('#file').onchange=e=>{const x=e.target.files[0];if(!x)return;const i=new Image();
   i.onload=()=>{ambil(i,i.width,i.height);URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(x);e.target.value=''};
 $('#ulang').onclick=()=>{if(confirm(draftId?'Buang lembar ini dari antrean?':'Hapus isian lembar ini dan foto ulang?')){if(draftId){ANTRE=ANTRE.filter(a=>a.id!==draftId);gambarAntre()}nyalakan()}};
@@ -496,7 +536,8 @@ function skor(n){
   if(t==1){const a=[...(J[n]||'')],benar=a.filter(x=>S.kunci[n].includes(x)).length;
     if(a.length==4&&S.kunci[n].length<4)return Math.min(1,w);
     return w*benar/S.kunci[n].length}
-  return w*k.filter(i=>J[i]===S.kunci[i]).length/3;
+  const sama=t==2?huruf:x=>x;
+  return w*k.filter(i=>sama(J[i])===sama(S.kunci[i])).length/3;
 }
 function total(){let t=0;for(let n=1;n<=S.id.jumlah;n++){const x=skor(n);t+=x;$('#s'+n).textContent=bulat(x)}
   return $('#nilai').textContent=Math.min(100,bulat(t))}
@@ -522,16 +563,18 @@ function sisaUraian(){const p=$('#sisa'),jatah=bulat(S.uraian.total),pakai=bulat
 
 async function simpanLembar(){
   const nama=$('#nama').value.trim(),nomor=$('#nomor').value.trim();
+  const kelas=normKelas($('#kelasS').value)||kelasAwal();$('#kelasS').value=kelas;
   if(!nama)return alert('Isi nama siswa.');
-  if(kelasFoto&&rapi(kelasFoto)!==rapi(S.id.kelas)&&!confirm(`Di lembar terbaca kelas ${kelasFoto}, tetapi akan disimpan ke kelas ${S.id.kelas}. Lanjutkan?`))return;
+  if(!kelas)return alert('Isi kelas siswa, misalnya '+String(S.id.kelas).replace('*','A')+'.');
+  if(!cocokKelas(kelas)&&!confirm(`Kelas ${kelas} tidak termasuk ${labelKelas()} di pengaturan ujian. Tetap simpan?`))return;
   const belum=[...document.querySelectorAll('[data-u]')].filter(x=>x.value==='').map(x=>x.dataset.u);
   if(belum.length&&!confirm('Uraian nomor '+belum.join(', ')+' belum dinilai (dihitung 0). Simpan?'))return;
-  const key=ujianKey()+'|'+(nomor||nama).toLowerCase(),skorSoal={};
+  const key=ujianKey()+'|'+kelas.toLowerCase()+'|'+(nomor||nama).toLowerCase(),skorSoal={};
   for(let n=1;n<=S.id.jumlah;n++)skorSoal[n]=skor(n);
   $('#next').disabled=true;
   try{
     if(key!==edit&&await toko('readonly',o=>o.count(key))&&!confirm('Siswa ini sudah tersimpan. Timpa?'))return;
-    await toko('readwrite',o=>o.put({key,ujian:{...S.id},kunci:{...S.kunci},bobot:[...S.bobot],nama,nomor,jawaban:J,uraian:U,skor:skorSoal,nilai:total(),foto,waktu:Date.now(),sinkron:false}));
+    await toko('readwrite',o=>o.put({key,ujian:{...S.id,kelas},kunci:{...S.kunci},bobot:[...S.bobot],nama,nomor,jawaban:J,uraian:U,skor:skorSoal,nilai:total(),foto,waktu:Date.now(),sinkron:false}));
     if(edit&&key!==edit)await toko('readwrite',o=>o.delete(edit));
     if(draftId)ANTRE=ANTRE.filter(a=>a.id!==draftId);
     draftId='';await jumlah();
@@ -623,6 +666,11 @@ function gambarLaporan(){
   $('#ketAnalisis').textContent=A?`${A.N} siswa, rata-rata ${bulat(A.rata)}. p = tingkat kesulitan, D = daya beda.`+(A.N<4?' Daya beda butuh minimal 4 siswa.':''):'Belum ada data untuk dianalisis.';
   $('#tabelAnalisis').innerHTML=A?'<table><tr><th>No</th><th>Tipe</th><th>p</th><th>D</th></tr>'+A.butir.map(b=>`<tr><td>${b.n}</td><td>${b.tipe}</td><td>${fmt(b.p)} ${b.kp}</td><td>${fmt(b.dd)} ${b.kd}</td></tr>`).join('')+'</table>':'';
   document.querySelectorAll('#lap [data-unduh]').forEach(b=>b.disabled=!DAFTAR.length);
+  const u=$('#fUjian').value,kk=$('#fKelas').value,bk=SEMUA.filter(x=>gu(x)==u&&!x.sinkron),bkk=bk.filter(x=>x.ujian.kelas==kk).length;
+  $('#ringkas').textContent+=DAFTAR.length?` Belum terkirim: ${kk?bkk:bk.length}.`:'';
+  $('#kirimKelas').disabled=!kk||!bkk;$('#kirimSemua').disabled=!bk.length;
+  $('#kirimKelas').textContent=kk?`Kirim kelas ${kk} ke Google Sheet (${bkk} lembar)`:'Kirim per kelas: pilih satu kelas di atas';
+  $('#kirimSemua').textContent=`Kirim semua kelas sekaligus (${bk.length} lembar)`;
 }
 $('#daftar').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.h!==undefined){if(await hapusLembar(DAFTAR[b.dataset.h]))isiFilter();return}
