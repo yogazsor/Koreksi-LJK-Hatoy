@@ -76,6 +76,7 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <section id="gs"><h2>Akun Google</h2>
 <p id="siapa"></p>
 <button type="button" class="btn" id="keluar">Keluar / ganti akun</button>
+<label>API key Gemini (opsional, untuk membaca identitas siswa)<input id="gkey" type="password" autocomplete="off"></label>
 </section>
 <section id="p2" hidden>
 <h2>Bobot nilai per soal</h2>
@@ -97,6 +98,8 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 </div>
 <div id="review" hidden>
 <div id="foto" title="Ketuk untuk memperbesar"><img id="img" alt="Foto LJK"></div>
+<p id="baca" role="status"></p>
+<button type="button" class="btn" id="bacaulang">Baca identitas</button>
 <label>Nama siswa<input id="nama"></label>
 <label>Nomor peserta<input id="nomor" inputmode="numeric"></label>
 <p>Ketuk jawaban siswa. “Sama” menyalin kunci jika jawabannya benar semua.</p>
@@ -271,8 +274,32 @@ function ambil(src,w,h){
   const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;
   c.getContext('2d').drawImage(src,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.72);
   matikan();J={};U={};$('#img').src=foto;$('#nama').value=$('#nomor').value='';
-  $('#kamera').hidden=true;$('#review').hidden=false;$('#next').hidden=false;lembar();scrollTo(0,0);
+  $('#kamera').hidden=true;$('#review').hidden=false;$('#next').hidden=false;lembar();scrollTo(0,0);bacaIdentitas();
 }
+const MODEL='gemini-3.8-flash';
+let kelasFoto='';
+const rapi=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+$('#gkey').value=localStorage.getItem(KEY+':gemini')||'';
+$('#gkey').oninput=e=>{try{localStorage.setItem(KEY+':gemini',e.target.value.trim())}catch(x){}};
+async function bacaIdentitas(){
+  const info=t=>$('#baca').textContent=t,k=$('#gkey').value.trim(),ini=foto;kelasFoto='';
+  if(!k)return info('Isi API key Gemini di halaman 1 agar identitas terbaca otomatis.');
+  info('Membaca identitas...');
+  try{
+    const q=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent',{method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:AbortSignal.timeout(45000),
+      body:JSON.stringify({contents:[{parts:[{text:'Baca tulisan tangan pada bagian identitas lembar jawaban ini. Balas hanya objek JSON dengan kunci nama, nomor (Nomor Peserta), mapel (Mata Pelajaran), kelas. Isi "" jika tidak terbaca atau ragu. Jangan menebak.'},
+        {inline_data:{mime_type:'image/jpeg',data:ini.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});
+    const j=await q.json();if(!q.ok)throw new Error(j.error?.message||q.status);
+    const d=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));
+    if(ini!==foto)return;
+    for(const [id,v] of [['nama',d.nama],['nomor',d.nomor]])if(v&&!$('#'+id).value)$('#'+id).value=String(v).trim();
+    kelasFoto=String(d.kelas||'');
+    info(`Terbaca di lembar: mapel ${d.mapel||'-'}, kelas ${d.kelas||'-'}.`+
+      (kelasFoto&&rapi(kelasFoto)!==rapi(S.id.kelas)?` PERHATIAN: pengaturan ujian untuk kelas ${S.id.kelas}.`:'')+' Cocokkan dengan foto.');
+  }catch(e){if(ini===foto)info('Identitas gagal dibaca: '+e.message+'. Isi manual.')}
+}
+$('#bacaulang').onclick=bacaIdentitas;
 $('#jepret').onclick=()=>{const v=$('#vid');if(aliran&&v.videoWidth)ambil(v,v.videoWidth,v.videoHeight)};
 $('#file').onchange=e=>{const x=e.target.files[0];if(!x)return;const i=new Image();
   i.onload=()=>{ambil(i,i.width,i.height);URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(x);e.target.value=''};
@@ -311,6 +338,7 @@ $('#jawab').oninput=e=>{const el=e.target,n=el.dataset.u;if(!n)return;
 async function simpanLembar(){
   const nama=$('#nama').value.trim(),nomor=$('#nomor').value.trim();
   if(!nama)return alert('Isi nama siswa.');
+  if(kelasFoto&&rapi(kelasFoto)!==rapi(S.id.kelas)&&!confirm(`Di lembar terbaca kelas ${kelasFoto}, tetapi akan disimpan ke kelas ${S.id.kelas}. Lanjutkan?`))return;
   const belum=[...document.querySelectorAll('[data-u]')].filter(x=>x.value==='').map(x=>x.dataset.u);
   if(belum.length&&!confirm('Uraian nomor '+belum.join(', ')+' belum dinilai (dihitung 0). Simpan?'))return;
   const key=ujianKey()+'|'+(nomor||nama).toLowerCase(),skorSoal={};
