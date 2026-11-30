@@ -113,6 +113,7 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 </div>
 <div id="review" hidden>
 <div id="foto" title="Ketuk untuk memperbesar"><img id="img" alt="Foto LJK"></div>
+<div class="row"><button type="button" class="btn" id="putarkiri" style="margin:0;flex:1">↺ Putar kiri</button><button type="button" class="btn" id="putarkanan" style="margin:0;flex:1">Putar kanan ↻</button></div>
 <p id="baca" role="status"></p>
 <button type="button" class="btn" id="bacaulang">Baca ulang dengan AI</button>
 <label>Nama siswa<input id="nama"></label>
@@ -298,6 +299,9 @@ async function sinkron(){
 function masuk(){
   const lapor=t=>{$('#pesanlogin').textContent=t;info(t)};
   if(CLIENT_ID.startsWith('GANTI'))return lapor('Client ID belum diisi oleh pengelola aplikasi.');
+  // Google menolak login dari file lokal (content:// atau file://) dengan Error 400 invalid_request
+  if(location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname))
+    return lapor('Login Google tidak bisa dari file lokal ('+location.protocol+'). Buka aplikasi lewat alamat https:// yang sudah didaftarkan di Google Cloud sebagai Authorized JavaScript origins.');
   if(!window.google?.accounts)return lapor('Layanan Google belum termuat. Periksa internet lalu muat ulang.');
   google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',prompt:'select_account',
     error_callback:()=>lapor('Login dibatalkan atau jendela diblokir.'),
@@ -328,9 +332,24 @@ async function nyalakan(){
     matikan();aliran=m;$('#vid').srcObject=m}
   catch(e){$('#pesan').textContent='Kamera langsung tidak tersedia. Izinkan akses kamera, atau pakai tombol kamera bawaan.'}
 }
-function kecilkan(src,w,h){
-  const k=Math.min(1,2000/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;
-  c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78);
+function kecilkan(src,w,h,rot){
+  // LJK selalu berdiri: foto yang melebar (landscape) otomatis diputar 90 derajat ke kiri
+  if(rot===undefined)rot=w>h?-90:0;
+  const k=Math.min(1,2000/Math.max(w,h)),sw=Math.round(w*k),sh=Math.round(h*k),miring=Math.abs(rot)%180==90,
+    c=document.createElement('canvas');c.width=miring?sh:sw;c.height=miring?sw:sh;
+  const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);
+  g.drawImage(src,-sw/2,-sh/2,sw,sh);return c.toDataURL('image/jpeg',.78);
+}
+// putar manual bila arah otomatis keliru: -90 = ke kiri, 90 = ke kanan
+function putar(der){
+  const ini=foto,i=new Image();
+  i.onload=()=>{
+    if(ini!==foto)return;
+    foto=kecilkan(i,i.width,i.height,der);$('#img').src=foto;
+    const x=ANTRE.find(a=>a.id===draftId);if(x)x.foto=foto;
+    $('#baca').textContent='Foto diputar. Ketuk Baca ulang dengan AI agar terbaca sesuai posisi baru.';
+  };
+  i.src=ini;
 }
 function ambil(src,w,h){
   foto=kecilkan(src,w,h);
@@ -466,6 +485,7 @@ $('#file').onchange=e=>{const x=e.target.files[0];if(!x)return;const i=new Image
   i.onload=()=>{ambil(i,i.width,i.height);URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(x);e.target.value=''};
 $('#ulang').onclick=()=>{if(confirm(draftId?'Buang lembar ini dari antrean?':'Hapus isian lembar ini dan foto ulang?')){if(draftId){ANTRE=ANTRE.filter(a=>a.id!==draftId);gambarAntre()}nyalakan()}};
 $('#foto').onclick=()=>$('#foto').classList.toggle('zoom');
+$('#putarkiri').onclick=()=>putar(-90);$('#putarkanan').onclick=()=>putar(90);
 
 const bulat=x=>Math.round(x*100)/100;
 function skor(n){
